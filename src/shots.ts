@@ -20,5 +20,14 @@ export const shotsFor = (scene: number, start: number, end: number, final: boole
     if (release <= item.start) return [{ start: item.start }];
     return release < next - frameAt(2) ? [item, { start: release }] : [item];
   });
-  return shots.map((item, index) => ({ ...item, end: shots[index + 1]?.start ?? end, layout: layoutFor(item.beat, scene) }));
+  return shots.flatMap((item, index) => {
+    const stop = shots[index + 1]?.start ?? end;
+    const layout = layoutFor(item.beat, scene);
+    const plain = final && layout === "full" && !item.beat?.title;
+    const interval = plain ? frameAt(7.5) : stop - item.start;
+    return Array.from({ length: Math.ceil((stop - item.start) / interval) }, (_, chunk) => {
+      const start = item.start + chunk * interval;
+      return { ...item, start, end: Math.min(start + interval, stop), layout, punch: plain ? (chunk % 2 ? 0.09 : 0.05) : 0 };
+    });
+  });
 };

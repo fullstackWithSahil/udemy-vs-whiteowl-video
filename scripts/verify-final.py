@@ -8,7 +8,7 @@ import sys
 
 OUT = Path("out")
 SOURCE = "source/udemy-vs-whiteowl-source.mp4"
-FINAL = "out/udemy-vs-whiteowl.mp4"
+FINAL = "out/udemy-vs-whiteowl-revised.mp4"
 DATA = json.loads((OUT / "final-timeline.json").read_text(encoding="utf-8"))
 FPS = DATA["fps"]
 RATE = 4000
@@ -16,7 +16,7 @@ RATE = 4000
 
 def contact_sheets():
     audit = DATA["audit"]
-    folder = OUT / "final-qa"
+    folder = OUT / "revision-qa"
     folder.mkdir(exist_ok=True)
     checkpoints = sorted({point["output"] for point in audit})
     frames = "+".join(f"eq(n,{frame})" for frame in checkpoints)
@@ -42,23 +42,30 @@ def contact_sheets():
     print(f"Extracted {len(audit)} authored beat and title-card checkpoints.")
 
 
-def pcm(file, start, duration, *, clean_reference=False):
+def pcm(file, *, clean_reference=False):
     filter_args = ["-af", "highpass=f=75"] if clean_reference else []
     samples = subprocess.check_output([
-        "ffmpeg", "-v", "error", "-ss", f"{start:.8f}", "-i", file, "-t", str(duration),
+        "ffmpeg", "-v", "error", "-i", file,
         "-vn", *filter_args, "-ac", "1", "-ar", str(RATE), "-f", "s16le", "pipe:1",
     ])
     return array.array("h", samples)
 
 
 def compare_audio():
+    master_pcm = pcm(SOURCE, clean_reference=True)
+    output_pcm = pcm(FINAL)
     for i, edit in enumerate(DATA["timeline"]):
         if edit["kind"] != "speech":
             continue
-        anchors = [0.35, edit["duration"] / FPS - 1.15]
+        seconds = edit["duration"] / FPS
+        window = min(0.75, seconds * 0.45)
+        anchors = [0.35, seconds - 1.15] if seconds >= 3 else [(seconds - window) / 2]
         for offset in anchors:
-            source = pcm(SOURCE, edit["start"] / FPS + offset, 0.75, clean_reference=True)
-            output = pcm(FINAL, edit["from"] / FPS + offset - 0.05, 0.85)
+            first = round((edit["start"] / FPS + offset) * RATE)
+            mapped = round((edit["from"] / FPS + offset) * RATE)
+            count = round(window * RATE)
+            source = master_pcm[first:first + count]
+            output = output_pcm[mapped - 200:mapped + count + 200]
             power = sum(x * x for x in source)
             candidates = []
             for shift in range(len(output) - len(source) + 1):

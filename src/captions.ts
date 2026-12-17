@@ -4,7 +4,14 @@ import { cardFrames, fps, frameAt, sample, timeline } from "./scenes";
 
 const words: Caption[] = [];
 for (const { words: segment } of transcript) {
-  for (const { w, s, e } of segment) {
+  for (const { w: spoken, s, e } of segment) {
+    if (s >= 332.2 && e <= 332.6) continue;
+    if (s === 255.7 || s === 255.88) continue;
+    if (s === 255.34) {
+      words.push({ text: " $13–$14,", startMs: 255340, endMs: 256280, timestampMs: 255340, confidence: null });
+      continue;
+    }
+    const w = s === 332.12 ? " courses" : s === 846.72 ? " platform?" : spoken;
     const previous = words.at(-1);
     if (previous && /^(\s?[%.,!?]|\s?\.\d+|\s?-[a-z]+)[.!?,]?$/.test(w)) {
       previous.text += w.trim();
@@ -28,7 +35,15 @@ export const cuesFor = (sourceIn: number, sourceOut: number, offset = 0): Cue[] 
     const display = lines.join("\n")
       .replace(/price instruction/gi, "pricing structure")
       .replace(/valuable written/gi, "valuable in return")
-      .replace(/share base on/gi, "share based on");
+      .replace(/\b(?:refler|leferral)\b/gi, "referral")
+      .replace(/\bistomers\b/gi, "customers")
+      .replace(/share\s+(?:base|best)\s+on/gi, "share based on")
+      .replace(/\bontact\b/gi, "contact")
+      .replace(/\bhard\s+price\b/gi, "high price")
+      .replace(/explain\s+in\s+your/gi, "explain your")
+      .replace(/it['’]s\s+existing/gi, "Its existing")
+      .replace(/\bvital(?=\s+offers)/gi, "WhiteOwl")
+      .replace(/\b(?:put|pull)\s+build\b/gi, "build");
     cues.push({ startMs: Math.max(group[0].startMs, sourceIn) - sourceIn + offset, endMs: Math.min(group[group.length - 1].endMs, sourceOut) - sourceIn + offset, lines: display.split("\n") });
     group = [];
     lines = [];

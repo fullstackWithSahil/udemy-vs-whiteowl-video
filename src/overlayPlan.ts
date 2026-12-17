@@ -4,7 +4,7 @@ import { shotsFor } from "./shots";
 import { theme } from "./theme";
 
 type Overlay = { kind: "card" | "speech" | "end"; scene: number; beat?: Beat; at: number; duration?: number; cue?: Cue };
-export type Plate = { layout: "full" | "split" | "pip" | "blank"; from: number; start: number; duration: number; push?: boolean };
+export type Plate = { layout: "full" | "split" | "pip" | "blank"; from: number; start: number; duration: number; punch?: number };
 const overlays: Overlay[] = [];
 const runs: { index: number; frames: number }[] = [];
 const plates: Plate[] = [];
@@ -45,7 +45,7 @@ for (const edit of timeline) {
   }
   for (const shot of shotsFor(scene, start, end, true)) {
     const shotFrom = from + shot.start - start;
-    plates.push({ layout: shot.layout, from: shotFrom, start: shot.start, duration: shot.end - shot.start, push: !shot.beat });
+    plates.push({ layout: shot.layout, from: shotFrom, start: shot.start, duration: shot.end - shot.start, punch: shot.punch });
     const starts = shot.beat ? animationStarts(shot.beat) : [];
     for (let f = shot.start; f < shot.end; f++) {
       const at = shot.beat ? f - frameAt(shot.beat.at) : 0;

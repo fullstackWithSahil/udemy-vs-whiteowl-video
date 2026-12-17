@@ -72,9 +72,9 @@ export const EndCard = () => <AbsoluteFill style={dark}>
   <div style={{ color: t.lightIndigo, fontSize: t.bodySize }}>trywhiteowl.com</div>
 </AbsoluteFill>;
 
-export const PresenterVideo = ({ trimBefore, trimAfter, crop, push = false }: { trimBefore: number; trimAfter: number; crop?: boolean; push?: boolean }) => {
+export const PresenterVideo = ({ trimBefore, trimAfter, crop, punch = 0 }: { trimBefore: number; trimAfter: number; crop?: boolean; punch?: number }) => {
   const frame = useCurrentFrame();
-  return <OffthreadVideo muted src={staticFile("media/master.mp4")} trimBefore={trimBefore} trimAfter={trimAfter}
-    style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: crop ? "53% 50%" : "center", scale: push ? 1 + 0.03 * Math.min(frame / 200, 1) : 1 }} />;
+  return <OffthreadVideo muted src={staticFile("media/graded.mp4")} trimBefore={trimBefore} trimAfter={trimAfter}
+    style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: crop ? "53% 50%" : "center", scale: punch ? 1 + punch * (0.8 + 0.2 * Math.min(frame / 160, 1)) : 1 }} />;
 };
 

@@ -6,6 +6,7 @@ import { EndCard, GraphicFrame, GraphicWithPiP, PresenterFull, PresenterVideo, S
 import { cardFrames, endFrames, fps, frameAt, sample, scenes, timeline, type Beat } from "./scenes";
 import { theme as t } from "./theme";
 import { layoutFor, shotsFor } from "./shots";
+import { overlayPlan } from "./overlayPlan";
 
 const fonts = [[400, "Regular"], [600, "SemiBold"], [700, "Bold"], [800, "ExtraBold"]] as const;
 export const Stage = ({ children, transparent = false }: { children: React.ReactNode; transparent?: boolean }) => {
@@ -20,25 +21,28 @@ export const Stage = ({ children, transparent = false }: { children: React.React
   return <AbsoluteFill style={{ background: transparent ? "transparent" : t.background, color: t.ink, fontFamily: t.font }}>{children}</AbsoluteFill>;
 };
 
-export const CaptionDisplay = ({ cue }: { cue?: Cue }) => {
+export const CaptionDisplay = ({ cue, layout = "full", splitAmount }: { cue?: Cue; layout?: string; splitAmount?: number }) => {
   if (!cue) return null;
-  return <div style={{ position: "absolute", bottom: t.safeBottom, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
-    <div style={{ fontSize: t.caption, fontWeight: 600, lineHeight: 1.23, borderRadius: 19, background: t.captionSurface, color: t.white, textAlign: "center", padding: "13px 30px", whiteSpace: "pre-line" }}>{cue.lines.join("\n")}</div>
+  const split = splitAmount ?? (layout === "split" ? 1 : 0);
+  return <div style={{ position: "absolute", bottom: 52 + 13 * split, left: 1080 * split, right: 62 * split, display: "flex", justifyContent: "center" }}>
+    <div style={{ fontSize: 38 - 6 * split, fontWeight: 700, lineHeight: 1.24, borderRadius: 8, borderLeft: `5px solid ${t.indigo}`, background: t.background, color: t.navy, boxShadow: t.shadow, textAlign: "center", padding: "9px 18px", whiteSpace: "pre-line" }}>{cue.lines.join("\n")}</div>
   </div>;
 };
 
-const Captions = ({ cues }: { cues: Cue[] }) => {
-  const ms = useCurrentFrame() * 1000 / fps;
+const Captions = ({ cues, final = false }: { cues: Cue[]; final?: boolean }) => {
+  const frame = useCurrentFrame();
+  const ms = frame * 1000 / fps;
   const cue = cues.find(({ startMs, endMs }) => ms >= startMs && ms < endMs);
-  return <CaptionDisplay cue={cue} />;
+  const layout = final ? overlayPlan.plates.find(({ from, duration }) => frame >= from && frame < from + duration)?.layout : undefined;
+  return <CaptionDisplay cue={cue} layout={layout} />;
 };
 
-export const Shot = ({ scene, beat, start, end, graphicOffset, overlay }: { scene: number; beat?: Beat; start: number; end: number; graphicOffset?: number; overlay?: boolean }) => {
+export const Shot = ({ scene, beat, start, end, graphicOffset, overlay, punch = 0 }: { scene: number; beat?: Beat; start: number; end: number; graphicOffset?: number; overlay?: boolean; punch?: number }) => {
   const frame = useCurrentFrame();
   const layout = layoutFor(beat, scene);
   const Layout = layout === "full" ? PresenterFull : layout === "split" ? SplitGraphic : GraphicWithPiP;
   const graphic = beat && (Layout === PresenterFull ? <HookGraphic beat={beat} /> : <SceneGraphic beat={beat} section={scenes[scene].title} />);
-  return <Layout overlay={overlay} video={overlay ? null : <PresenterVideo trimBefore={start} trimAfter={end} crop={layout === "split"} push={!beat} />}>
+  return <Layout overlay={overlay} video={overlay ? null : <PresenterVideo trimBefore={start} trimAfter={end} crop={layout === "split"} punch={punch} />}>
     <GraphicFrame.Provider value={graphicOffset ?? (beat ? frame + start - frameAt(beat.at) : undefined)}>{graphic}</GraphicFrame.Provider>
   </Layout>;
 };
@@ -47,9 +51,9 @@ const Excerpt = ({ scene, start, end, final = false }: { scene: number; start: n
   const shots = shotsFor(scene, start, end, final);
   return <>
     <Html5Audio src={staticFile("media/master.mp4")} trimBefore={start} trimAfter={end} />
-    {shots.map(({ start: shotStart, end: shotEnd, beat }) => {
+    {shots.map(({ start: shotStart, end: shotEnd, beat, punch }) => {
       return <Sequence key={shotStart} name={beat?.title || "Presenter"} from={shotStart - start} durationInFrames={shotEnd - shotStart}>
-        <Shot scene={scene} beat={beat} start={shotStart} end={shotEnd} />
+        <Shot scene={scene} beat={beat} start={shotStart} end={shotEnd} punch={punch} />
       </Sequence>;
     })}
   </>;
@@ -70,7 +74,7 @@ export const UdemyVsWhiteOwl = () => <Stage>
         kind === "end" ? <Closing /> : <Excerpt scene={scene} start={start} end={end} final />}
     </Sequence>
   ))}
-  <Captions cues={finalCues} />
+  <Captions cues={finalCues} final />
 </Stage>;
 
 export const ReviewSample = () => {

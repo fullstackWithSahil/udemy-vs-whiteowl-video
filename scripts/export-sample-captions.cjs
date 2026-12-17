@@ -16,7 +16,7 @@ function format(cues, separator) {
 
 const final = process.argv.includes("--final");
 const cues = final ? finalCues : sampleCues;
-const base = final ? "out/udemy-vs-whiteowl" : "out/review-sample";
+const base = final ? "out/udemy-vs-whiteowl-revised" : "out/review-sample";
 fs.writeFileSync(`${base}.srt`, format(cues, ","));
 fs.writeFileSync(`${base}.vtt`, `WEBVTT\n\n${format(cues, ".")}`);
 
@@ -33,8 +33,8 @@ if (final) {
   ];
   const chapters = timeline.filter(({ kind, from }) => kind === "card" || from === 0)
     .map(({ from, scene }) => `${chapterTime(from)} ${chapterTitles[scene]}`).join("\n");
-  fs.writeFileSync("out/youtube-chapters.txt", `${chapters}\n`);
-  fs.writeFileSync("out/youtube-description.txt", [
+  fs.writeFileSync("out/youtube-chapters-revised.txt", `${chapters}\n`);
+  fs.writeFileSync("out/youtube-description-revised.txt", [
     "Udemy vs WhiteOwl: Which Platform Should Course Creators Choose?",
     "",
     "Should you sell your course on a marketplace or build an education business on your own website? This founder-led comparison covers revenue sharing, pricing, content ownership, student relationships, and where Udemy’s built-in audience can help you get started.",
@@ -71,4 +71,6 @@ if (final) {
   fs.writeFileSync("out/overlay-plan.json", JSON.stringify({
     ...overlayPlan, overlays: overlayPlan.overlays.length,
   }));
+  const { reframes } = require("../out/caption-build/src/reframes.js");
+  fs.writeFileSync("out/reframes.json", JSON.stringify({ fps, totalFrames, reframes }));
 }

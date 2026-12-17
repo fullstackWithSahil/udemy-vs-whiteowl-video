@@ -45,33 +45,44 @@ contact sheet represents the visual direction for sections pending approval.
 Product UI in the sheet is illustrative demo content. The revenue graphic credits
 Udemy’s [Instructor Revenue Share](https://support.udemy.com/hc/en-us/articles/229605008-Instructor-Revenue-Share).
 
-## Final video
+## Editorial revision
 
-Preview **UdemyVsWhiteOwl** in Studio. The full composition renders directly
-through Remotion. The audio pass cleans and normalizes the narration to −14 LUFS.
-
-```powershell
-npx remotion render UdemyVsWhiteOwl out/final-picture.mp4 --codec=h264 --crf=18 --audio-bitrate=320k
-& ./scripts/finish-sample.ps1 -Picture out/final-picture.mp4 -Output out/udemy-vs-whiteowl.mp4
-npm run captions:final
-npx remotion still Thumbnail out/thumbnail.png
-```
-
-The delivered export uses the faster equivalent path below. Remotion renders
-each distinct graphic and caption state once. FFmpeg composites the transparent
-frames over lossless plates cut from the 4K master. Both paths share the same
-shot layouts, source cuts, caption cues and motion timing.
+The revised edit uses the original master for narration and a graded 1080p
+copy for the picture. Create the graded file before opening Studio or rendering.
+Preview **UdemyVsWhiteOwl** in Studio. The export renders each distinct Remotion
+graphic and caption state once, then composites those frames over the graded
+footage and mixes the narration, music, and sound effects.
 
 ```powershell
+ffmpeg -y -threads 4 -i public/media/master.mp4 -map 0:v:0 -vf "scale=1920:1080,delogo=x=1695:y=995:w=110:h=73,huesaturation=colors=g+c+b:saturation=-0.75:strength=5,eq=gamma=1.08:saturation=0.88,crop=1728:972:100:108,scale=1920:1080,setsar=1" -filter_threads 4 -c:v libx264 -preset ultrafast -crf 13 -threads 5 -g 24 -pix_fmt yuv420p -an public/media/graded.mp4
+curl.exe --fail -L https://assets.trywhiteowl.com/landingpage/course-builder.png -o public/whiteowl-course-builder.png
+curl.exe --fail -L https://assets.trywhiteowl.com/blog/kajabi-vs-buisnesstools/chat-ui.png -o public/whiteowl-community.png
 npm run captions:final
-npx remotion render RenderOverlays out/overlays --sequence --image-format=png --concurrency=6 --log=warn
+python scripts/revision-sound.py
+npx remotion render RenderOverlays out/revision-overlays --sequence --image-format=png --concurrency=6
 python scripts/render-final.py narration
 python scripts/render-final.py plates
 python scripts/render-final.py assemble
-& ./scripts/finish-sample.ps1 -Picture out/assembled-picture.mov -Output out/udemy-vs-whiteowl.mp4
-npx remotion still Thumbnail out/thumbnail.png
+& ./scripts/finish-revision.ps1
 python scripts/verify-final.py frames sync
 ```
 
-The caption command also writes the YouTube chapter markers, publication copy,
-and the frame-accurate edit and visual QA checkpoints to `out/`.
+The grade, music, sound effects, and narration mix are generated locally. The
+product images are the first-party course-builder and community captures published
+by WhiteOwl. The revision uses a cropped course image and obscures identifiable
+details in the community capture.
+
+## Presenter reframing
+
+Studio previews include eased transitions for presenter layout and punch-in
+changes. To apply them to the revised export, retain the picture plates and
+overlay tracks from the editorial revision above, then run:
+
+```powershell
+npm run captions:final
+npx remotion render RenderReframes out/smooth-reframes --sequence --image-format=png --concurrency=7
+python scripts/finish-reframes.py
+```
+
+The result is `out/udemy-vs-whiteowl-smooth.mp4`. It uses the same timeline,
+subtitle sidecars, and AAC mix as the revised edit.

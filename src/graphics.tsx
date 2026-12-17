@@ -1,14 +1,15 @@
 import type { CSSProperties } from "react";
 import type { LucideIcon } from "lucide-react";
-import { ArrowRight, BookOpen, Check, Globe, LayoutGrid, LockKeyhole, Mail, MessageCircle, Monitor, Store, Users } from "lucide-react";
+import { Img, staticFile } from "remotion";
+import { ArrowRight, BookOpen, CalendarDays, Check, Globe, LayoutGrid, LockKeyhole, Mail, MessageCircle, Monitor, Play, Store, Users } from "lucide-react";
 import { motion, Reveal, useGraphicFrame } from "./layouts";
 import { type Beat, frameAt } from "./scenes";
 import { theme as t } from "./theme";
 
 const card: CSSProperties = { background: t.white, border: `2px solid ${t.indigoBorder}`, borderRadius: t.radius, padding: "28px 34px", boxShadow: t.shadow };
 const heading: CSSProperties = { fontWeight: 800, fontSize: t.headline, lineHeight: 1.09, letterSpacing: "-.042em", margin: "0 0 28px" };
-const eyebrow: CSSProperties = { color: t.indigo, fontSize: t.eyebrow, fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", marginBottom: 18 };
-const body: CSSProperties = { color: t.body, fontSize: t.bodySize, lineHeight: 1.35 };
+const eyebrow: CSSProperties = { color: t.navy, fontSize: t.eyebrow, fontWeight: 800, letterSpacing: ".11em", textTransform: "uppercase", marginBottom: 18 };
+const body: CSSProperties = { color: t.ink, fontSize: t.bodySize, lineHeight: 1.30 };
 const accent = { color: t.indigo };
 
 export const HookGraphic = ({ beat }: { beat: Beat }) => {
@@ -42,7 +43,7 @@ const ShareRow = ({ label, labelFrame, numberFrame, value, color }: { label: str
   return <Reveal delay={labelFrame}>
     <div style={{ display: "grid", gridTemplateColumns: "1fr 175px", alignItems: "center", minHeight: 93, gap: 22 }}>
       <div style={{ ...body, color: t.ink, fontWeight: 700 }}>{label}</div>
-      <div style={{ color: t.ink, opacity: p, fontWeight: 800, fontSize: 78, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{Math.round(p * value)}%</div>
+      <div style={{ color: t.ink, visibility: frame >= numberFrame ? "visible" : "hidden", fontWeight: 800, fontSize: 78, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{value}%</div>
     </div>
     <div style={{ height: 18, background: t.border, borderRadius: 12 }}>
       <div style={{ width: `${p * value}%`, height: "100%", background: color, borderRadius: 12 }} />
@@ -60,7 +61,7 @@ const Revenue = ({ beat }: { beat: Beat }) => {
     {beat.kind === "share" ? <Reveal delay={6}><div style={{ ...card, display: "grid", gap: 22 }}>
       <ShareRow label={beat.items[0]} labelFrame={8} numberFrame={frameAt(148.7 - beat.at)} value={97} color={t.indigo} />
       <ShareRow label={beat.items[1]} labelFrame={frameAt(154.58 - beat.at)} numberFrame={frameAt(158.42 - beat.at)} value={37} color={t.udemy} />
-      <div style={{ color: t.body, fontSize: 29, marginTop: 8 }}>Of net revenue · Source: Udemy Instructor Revenue Share</div>
+      <div style={{ color: t.ink, fontSize: 35, fontWeight: 700, marginTop: 8 }}>Of net revenue · Udemy Instructor Revenue Share</div>
     </div></Reveal> : <Reveal delay={6}><div style={card}>
       <div style={{ display: "flex", alignItems: "center", gap: 30, minHeight: 149, fontSize: 98, fontWeight: 800 }}>
         <span style={{ opacity: first }}>$100</span>
@@ -108,6 +109,12 @@ const Diagram = ({ beat }: { beat: Beat }) => {
     </div>
   </Reveal>);
   const pill = { border: `2px solid ${t.indigoBorder}`, borderRadius: 18, padding: "11px 18px", background: t.background, ...body };
+  if (beat.at === 878.5) return <>
+    <div style={{ display: "flex", alignItems: "center", gap: 20, padding: "23px 26px", marginBottom: 18, borderRadius: 18, background: t.indigo, color: t.white, fontSize: 35, fontWeight: 800 }}>
+      <CalendarDays size={52} strokeWidth={t.stroke} /> Schedule a free consultation <ArrowRight size={38} />
+    </div>
+    {rows}
+  </>;
   if (beat.kind === "decision" && beat.at >= 789) return <PlatformDecision beat={beat} />;
   if (beat.kind === "count") return <div style={{ ...accent, fontWeight: 800, fontSize: 136, lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}>
     {Math.round(1000 * intro(0)).toLocaleString("en-US")}
@@ -145,17 +152,23 @@ const Diagram = ({ beat }: { beat: Beat }) => {
   </>;
   if (beat.kind === "list" || beat.kind === "browser" || beat.kind === "chat") return <>
     <div style={{ display: "flex", alignItems: "center", gap: 14, color: t.indigo, fontWeight: 700, fontSize: t.eyebrow, background: t.indigoBorder, padding: "12px 18px", borderRadius: 12, marginBottom: 14 }}>
-      {Icon && <Icon size={32} strokeWidth={t.stroke} />} {beat.kind === "browser" ? "yourbrand.com · Illustrative site" : "Illustrative interface"}
+      {Icon && <Icon size={32} strokeWidth={t.stroke} />} {beat.kind === "browser" ? "WhiteOwl course builder" : beat.kind === "list" ? "Student directory example" : beat.at === 425 ? "Course messaging example" : beat.at === 460 ? "WhiteOwl community · Public product preview" : "Course workspace concept"}
     </div>
-    {beat.kind === "list" && <div style={{ ...pill, marginBottom: 10, fontSize: 31 }}>Demo student · student@example.com</div>}
-    {beat.kind === "browser" && <div style={{ ...pill, fontWeight: 800 }}>Explore the course <ArrowRight size={27} color={t.indigo} /></div>}
+    {beat.kind === "list" && <div style={{ ...pill, marginBottom: 10, fontSize: 31 }}><strong>Student</strong> · Email · Access<br />Demo student · student@example.com</div>}
+    {beat.kind === "browser" && <div style={{ height: 320, borderRadius: 14, overflow: "hidden", border: `2px solid ${t.border}` }}>
+      <Img src={staticFile("whiteowl-course-builder.png")} style={{ width: "100%", display: "block" }} />
+    </div>}
+    {beat.at === 460 && <div style={{ height: 258, position: "relative", overflow: "hidden", borderRadius: 14, background: t.navy }}>
+      <Img src={staticFile("whiteowl-community.png")} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "bottom" }} />
+      <div style={{ position: "absolute", inset: "0 auto 42px 0", width: "37%", background: t.navy, color: t.white, padding: "25px 14px", fontSize: 27, fontWeight: 700 }}>Community<br /># General</div>
+    </div>}
     {beat.kind === "list" && rows}
-    {beat.kind === "chat" && beat.items.filter(item => item !== "Illustrative interface").map((item, i) => <Reveal key={item} delay={delayFor(beat, i)}><div style={{ ...pill, margin: "8px 0", width: "fit-content" }}>{item}</div></Reveal>)}
-    {beat.kind === "chat" && beat.items[0] === "Illustrative interface" && <div style={pill}>Course message · Send to students</div>}
+    {beat.kind === "chat" && beat.items.filter(item => item !== "Illustrative interface").map((item, i) => <Reveal key={item} delay={delayFor(beat, i)}><div style={{ ...pill, margin: "8px 0", width: "fit-content", display: "flex", alignItems: "center", gap: 12 }}>{beat.at === 587 && i === 0 && <Play size={28} />}{item}</div></Reveal>)}
+    {beat.kind === "chat" && beat.items[0] === "Illustrative interface" && <div style={{ ...pill, fontSize: 30 }}><strong>Course announcement</strong><br />To: Enrolled students<br />Subject: New lesson available</div>}
   </>;
   if (beat.kind === "grid") return <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}>
     {(beat.items.length === 1 ? Array<string>(3).fill(beat.items[0]) : beat.items).map((item, i) => <Reveal key={i} delay={delayFor(beat, i)}>
-      <div style={{ ...pill, fontSize: 29, textAlign: "center" }}><Monitor size={44} color={t.indigo} strokeWidth={t.stroke} /><div>{item}</div></div>
+      <div style={{ ...pill, fontSize: 32, fontWeight: 800, textAlign: "center", background: t.indigoBorder }}><Monitor size={44} color={t.navy} strokeWidth={2.4} /><div>{item}</div></div>
     </Reveal>)}
   </div>;
   return <>{Icon && <Icon size={52} strokeWidth={t.stroke} color={t.indigo} />}{rows}</>;

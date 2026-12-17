@@ -28,7 +28,7 @@
     "dev": "remotion studio",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
-    "captions:sample": "tsc src/captions.ts src/overlayPlan.ts --target es2022 --module commonjs --moduleResolution node --resolveJsonModule --esModuleInterop --skipLibCheck --outDir out/caption-build && node scripts/export-sample-captions.cjs",
+    "captions:sample": "tsc src/captions.ts src/overlayPlan.ts src/reframes.ts --target es2022 --module commonjs --moduleResolution node --resolveJsonModule --esModuleInterop --skipLibCheck --outDir out/caption-build && node scripts/export-sample-captions.cjs",
     "captions:final": "npm run captions:sample -- --final",
     "lint": "eslint src && tsc"
   },
