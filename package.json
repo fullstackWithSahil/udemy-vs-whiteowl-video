@@ -9,7 +9,9 @@
   },
   "private": true,
   "dependencies": {
+    "@remotion/captions": "4.0.550",
     "@remotion/cli": "4.0.550",
+    "lucide-react": "1.93.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.550"
@@ -26,6 +28,8 @@
     "dev": "remotion studio",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
+    "captions:sample": "tsc src/captions.ts src/overlayPlan.ts --target es2022 --module commonjs --moduleResolution node --resolveJsonModule --esModuleInterop --skipLibCheck --outDir out/caption-build && node scripts/export-sample-captions.cjs",
+    "captions:final": "npm run captions:sample -- --final",
     "lint": "eslint src && tsc"
   },
   "allowScripts": {
